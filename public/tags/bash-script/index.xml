@@ -10,9 +10,16 @@
 		
 		
 		
-			<lastBuildDate>Mon, 29 Jun 2026 00:00:00 +0000</lastBuildDate>
+			<lastBuildDate>Fri, 14 Aug 2026 00:00:00 +0000</lastBuildDate>
 		
 			<atom:link href="http://localhost:1313/tags/bash-script/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Automatic Laptop Battery Management</title>
+				<link>http://localhost:1313/posts/automatic-laptop-battery-management/</link>
+				<pubDate>Fri, 14 Aug 2026 00:00:00 +0000</pubDate>
+				<guid>http://localhost:1313/posts/automatic-laptop-battery-management/</guid>
+				<description>&lt;h2 id=&#34;the-problem&#34;&gt;The Problem&lt;/h2&gt;&#xA;&lt;p&gt;Whenever I unplug my laptop, there is always some manual steps that I have to perform to optomize my laptop battery life. However, because they are done manually, I will usually forget to undo them when plugging in. Since my laptop is on Linux (CachyOS), I can automate this, I think. I haven&amp;rsquo;t really plan this out yet. All I know for sure is that I want the plug/unplug scripts to automate the following:&lt;/p&gt;</description>
+			</item>
 			<item>
 				<title>Improving the Blog Script</title>
 				<link>http://localhost:1313/posts/improving-the-blog-script/</link>

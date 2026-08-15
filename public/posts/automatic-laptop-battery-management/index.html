@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html><head lang="en"><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
+	<meta charset="utf-8" />
+	<meta http-equiv="X-UA-Compatible" content="IE=edge"><title>Automatic Laptop Battery Management - Mr.Tinkerer&#39;s Blogs</title><meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="description" content="Manually configuring the laptop battery is for losers. Let the system (bash script) do it for you." />
+	<meta property="og:image" content="http://localhost:1313/"/>
+	<meta property="og:url" content="http://localhost:1313/posts/automatic-laptop-battery-management/">
+	<meta property="og:site_name" content="Mr.Tinkerer&#39;s Blogs">
+	<meta property="og:title" content="Automatic Laptop Battery Management">
+	<meta property="og:description" content="Manually configuring the laptop battery is for losers. Let the system (bash script) do it for you.">
+	<meta property="og:locale" content="en_us">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="posts">
+		<meta property="article:published_time" content="2026-08-14T00:00:00+00:00">
+		<meta property="article:modified_time" content="2026-08-14T00:00:00+00:00">
+		<meta property="article:tag" content="Automation">
+		<meta property="article:tag" content="Bash Script">
+		<meta property="article:tag" content="Laptop">
+		<meta property="article:tag" content="Linux">
+
+	<meta name="twitter:card" content="summary">
+	<meta name="twitter:title" content="Automatic Laptop Battery Management">
+	<meta name="twitter:description" content="Manually configuring the laptop battery is for losers. Let the system (bash script) do it for you.">
+
+        <link href="http://localhost:1313/css/fonts.2c2227b81b1970a03e760aa2e6121cd01f87c88586803cbb282aa224720a765f.css" rel="stylesheet">
+	
+
+	
+	<link rel="stylesheet" type="text/css" media="screen" href="http://localhost:1313/css/main.475e92bd33b8431a5ff779310e6b247c1b8ee0f01e4acf38c4c8f786fc707e0f.css" />
+		<link id="darkModeStyle" rel="stylesheet" type="text/css" href="http://localhost:1313/css/dark.4529c04ce20ceac5a42e37a63e092c89354fbd00e6209bd2995100d61b71e8df.css"  disabled />
+</head>
+<body>
+        <div class="content"><header>
+	<div class="main">
+		<a href="http://localhost:1313/">Mr.Tinkerer&#39;s Blogs</a>
+	</div>
+	<nav>
+		
+		<a href="/posts/">Blogs</a>
+		
+		<a href="/search/">Search</a>
+		
+		<a href="/about/">About</a>
+		
+		<a href="/index.xml">RSS</a>
+		
+		<button id="dark-mode-toggle" class="nav-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode" type="button"><svg class="feather" viewBox="0 0 24 24" fill="none" stroke="#232333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg></button>
+		<script src="http://localhost:1313/js/themetoggle.js"></script>
+		
+	</nav>
+</header>
+
+<main>
+  <article>
+    <div class="post-container">
+      
+      <div class="post-content">
+        <div class="title">
+          <h1 class="title">Automatic Laptop Battery Management</h1>
+          <div class="meta">Posted on Aug 14, 2026</div>
+        </div>
+        
+        <section class="body">
+          <h2 id="the-problem">The Problem</h2>
+<p>Whenever I unplug my laptop, there is always some manual steps that I have to perform to optomize my laptop battery life. However, because they are done manually, I will usually forget to undo them when plugging in. Since my laptop is on Linux (CachyOS), I can automate this, I think. I haven&rsquo;t really plan this out yet. All I know for sure is that I want the plug/unplug scripts to automate the following:</p>
+<ul>
+<li>Changing power plan (<a href="https://danklinux.com/">DMS</a> already handles this for me, but sometimes it doesn&rsquo;t work 100% of the times.)</li>
+<li>changing my laptop monitor brightness</li>
+<li>setting my laptop monitor refresh rate. (depending on the window manager used. For me, it&rsquo;s <a href="https://github.com/niri-wm/niri">Niri</a>)</li>
+</ul>
+<p>There might be more I want it to do, but this will work for now.</p>
+<h2 id="how-to-do-this">How to do this?</h2>
+<p>I got a plan, but I got to find a way to execute this. A quick search online leads me to <a href="https://unix.stackexchange.com/a/227967">this answer</a> by <a href="https://unix.stackexchange.com/users/101622/klaatu-von-schlacker">Klaatu von Schlacker</a>. What he suggest is to create a udev rule that will detect the change. To do this, I will have to first see what udev sees by running <code>sudo udevadm monitor</code>. This will output every device actions that udev monitors. So this is what udev sees when I unplug my laptop:</p>
+<pre tabindex="0"><code>KERNEL[3785.000713] change   /devices/pci0000:00/0000:00:1f.0/ACPI0003:00/power_supply/ACAD (power_supply)
+UDEV  [3785.050583] change   /devices/pci0000:00/0000:00:1f.0/ACPI0003:00/power_supply/ACAD (power_supply)
+KERNEL[3786.035605] change   /devices/LNXSYSTM:00/LNXSYBUS:00/PNP0A08:00/device:05/PNP0C0A:00/power_supply/BAT1 (power_supply)
+UDEV  [3786.045258] change   /devices/LNXSYSTM:00/LNXSYBUS:00/PNP0A08:00/device:05/PNP0C0A:00/power_supply/BAT1 (power_supply)
+</code></pre><p>And this is what it sees when I plug in my laptop:</p>
+<pre tabindex="0"><code>KERNEL[3792.641768] change   /devices/pci0000:00/0000:00:1f.0/ACPI0003:00/power_supply/ACAD (power_supply)
+UDEV  [3792.656955] change   /devices/pci0000:00/0000:00:1f.0/ACPI0003:00/power_supply/ACAD (power_supply)
+KERNEL[3793.640399] change   /devices/LNXSYSTM:00/LNXSYBUS:00/PNP0A08:00/device:05/PNP0C0A:00/power_supply/BAT1 (power_supply)
+UDEV  [3793.641370] change   /devices/LNXSYSTM:00/LNXSYBUS:00/PNP0A08:00/device:05/PNP0C0A:00/power_supply/BAT1 (power_supply)
+</code></pre><p>Now while this does seem like a whole bunch of garabge, the importent part is the last bit. Specifically the <code>/power_supply/ACAD (power_suppply)</code> and the <code>/power_supply/BAT1 (power_supply)</code>.  They are the udev  devices I will need to get more info on via <code>sudo udevadm info --path=/sys/class/power_supply/ACAD</code> and <code>sudo udevadm info --path=/sys/class/power_supply/BAT1</code>.  This is what they looked like:</p>
+<pre tabindex="0"><code>sudo udevadm info --path=/sys/class/power_supply/BAT1
+P: /devices/LNXSYSTM:00/LNXSYBUS:00/PNP0A08:00/device:05/PNP0C0A:00/power_supply/BAT1
+M: BAT1
+R: 1
+J: +power_supply:BAT1
+U: power_supply
+T: power_supply
+E: DEVPATH=/devices/LNXSYSTM:00/LNXSYBUS:00/PNP0A08:00/device:05/PNP0C0A:00/power_supply/BAT1
+E: DEVTYPE=power_supply
+E: POWER_SUPPLY_NAME=BAT1
+E: POWER_SUPPLY_TYPE=Battery
+E: POWER_SUPPLY_STATUS=Discharging
+E: POWER_SUPPLY_PRESENT=1
+E: POWER_SUPPLY_TECHNOLOGY=Li-ion
+E: POWER_SUPPLY_CYCLE_COUNT=54
+E: POWER_SUPPLY_VOLTAGE_MIN_DESIGN=15560000
+E: POWER_SUPPLY_VOLTAGE_NOW=17246000
+E: POWER_SUPPLY_CURRENT_NOW=1577000
+E: POWER_SUPPLY_CHARGE_FULL_DESIGN=4890000
+E: POWER_SUPPLY_CHARGE_FULL=4610000
+E: POWER_SUPPLY_CHARGE_NOW=4603000
+E: POWER_SUPPLY_CAPACITY=100
+E: POWER_SUPPLY_CAPACITY_LEVEL=Normal
+E: POWER_SUPPLY_MODEL_NAME=GAD-640
+E: POWER_SUPPLY_MANUFACTURER=COSMX40
+E: POWER_SUPPLY_SERIAL_NUMBER=2128
+E: SUBSYSTEM=power_supply
+
+❯ sudo udevadm info --path=/sys/class/power_supply/ACAD
+P: /devices/pci0000:00/0000:00:1f.0/ACPI0003:00/power_supply/ACAD
+M: ACAD
+J: +power_supply:ACAD
+U: power_supply
+T: power_supply
+E: DEVPATH=/devices/pci0000:00/0000:00:1f.0/ACPI0003:00/power_supply/ACAD
+E: DEVTYPE=power_supply
+E: POWER_SUPPLY_NAME=ACAD
+E: POWER_SUPPLY_TYPE=Mains
+E: POWER_SUPPLY_ONLINE=0
+E: SUBSYSTEM=power_supply
+</code></pre><p>While they also look like gibberish, the important lines are the ones that start with <code>E:</code>, as they&rsquo;re the enviorment variables lines. So after keeping an eye on both of those content while plugging/unplugging the charger, I found the enviorment variable to use. The <code>POWER_SUPPLY_ONLINE</code>, inisde the <code>/power_supply/ACAD</code>, was the one that set to <code>0</code> when unplugged, and <code>1</code> when plugged in.</p>
+<h2 id="create-and-test-the-system">Create and test the system.</h2>
+<p>Now that I know what system watches the charger status, and what to watch for, now I can connect something to it. To do that, I would have to create a new udev rule. The rule will be based on the info from the <code>sudo udevadm info --path=/sys/class/power_supply/ACAD</code> output. Now I can just piggyback the rule in the answer I found, which is <code>SUBSYSTEM==&quot;power_supply&quot;, ENV{POWER_SUPPLY_STATUS}==&quot;Charging&quot;, RUN+=&quot;/path/to/some/script.sh&quot;</code>. I would just need to change the enviorment variable to be <code>POWER_SUPPLY_ONLINE</code>, and the <code>RUN</code> to make a temporary file. That would make the command be <code>SUBSYSTEM==&quot;power_supply&quot;, ENV{POWER_SUPPLY_ONLINE}==1, RUN+=&quot;touch /tmp/charging&quot;</code>.</p>
+<p>Now I would just need to put this into a file called <code>80.power.rules</code> inside the <code>/etc/udev/rules.d</code>. But I don&rsquo;t know how to apply the new rule. But a quick  search shows that <a href="https://unix.stackexchange.com/a/39371">the answer</a> from <a href="https://unix.stackexchange.com/users/9785/ignacio-vazquez-abrams">Ignacio Vazquez-Abrams</a>, which is <code>sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</code>. However, unplugging and plugging in the power cable did nothing. That&rsquo;s when I realized that <code>RUN</code> is trying to execute a file, not a command. So I changed it to <code>RUN+=&quot;/bin/sh -c 'touch /tmp/charging'&quot;</code>. But that still didnt work. I did ran <code>/bin/sh -c 'touch /tmp/charging'</code>  inside a normal shell, and it worked, so something is wrong with the rule now. Turns out that the <code>1</code> has to be a string (<code>&quot;1&quot;</code>).</p>
+<p>So the working udev rule is <code>SUBSYSTEM==&quot;power_supply&quot;, ENV{POWER_SUPPLY_ONLINE}==&quot;1&quot;, RUN+=&quot;/bin/sh -c 'touch /tmp/charging'&quot;</code>. But that&rsquo;s only for when the charger is plugged in. What about being unplugged? Well, I can just append the <code>80.power.rules</code> file to include a new udev. The new rule is the opposite of the previous one. <code>SUBSYSTEM==&quot;power_supply&quot;, ENV{POWER_SUPPLY_ONLINE}==&quot;0&quot;, RUN+=&quot;/bin/sh -c 'touch /tmp/charging-NO'&quot;</code>. Unsurprisingly, that one worked as well.</p>
+<h2 id="commands-prep">Commands Prep</h2>
+<p>With the udev rules ready, the next thing is to write the script. However, before I can do that, I need to get all of the commands working properly first. The first command on that controls the power plan. To get that, I need to know what power system that <a href="https://danklinux.com/">DMS</a> is using.  A quick search on <a href="https://danklinux.com/docs/dankmaterialshell/cli-doctor?_highlight=power#power-profiles-daemon">their docs</a> shows that it&rsquo;s either <code>power-profiles-daemon</code> or <code>tuned</code>, with <code>power-profiles-daemon</code> being the one that&rsquo;s installed.</p>
+<p>Running <code>powerprofilesctl list</code> shows the three power profiles on my system.</p>
+<pre tabindex="0"><code>powerprofilesctl list
+* performance:
+    CpuDriver:	intel_pstate
+    Degraded:   no
+
+  balanced:
+    CpuDriver:	intel_pstate
+    PlatformDriver:	placeholder
+
+  power-saver:
+    CpuDriver:	intel_pstate
+    PlatformDriver:	placeholder
+</code></pre><p>To manually set one, I can run <code>powerprofilesctl set &lt;PROFILE&gt;</code>. So if I want to set it to power saving mode, for example, the command would be <code>powerprofilesctl set power-saver</code>. Running <code>powerprofilesctl get</code> shows the current profiles. That makes changing the power plan crossed of the list.</p>
+<ul>
+<li><del>Changing power plan (<a href="https://danklinux.com/">DMS</a> already handles this for me, but I still want to script to do it incase I migrate away from it)</del></li>
+</ul>
+<p>The next thing on the list is the display brightness. Going back to the <a href="https://danklinux.com/docs/dankmaterialshell/cli-brightness">DMS Wiki</a> shows me that there is a section for controling the brightness via the cli. Running <code>dms brightness list</code> shows me that there are two devices I can control the brightness of.</p>
+<pre tabindex="0"><code>dms brightness list
+Device                       Class         Name               Brightness
+─────────────────────────────────────────────────────────────────────────────
+leds:phy0-led                leds          phy0-led           100%
+backlight:intel_backlight    backlight     intel_backlight    100%
+</code></pre><p>Now I can read the wiki to find out what ech one means, or I can guess. To control them, I run <code>dms brightness set &lt;DEVICE_NAME&gt; &lt;BRIGHTNESS PERCENTAGE&gt;</code>. So I ran <code>dms brightness set leds:phy0-led 50</code> and saw that nothing changed. I then reran it with <code>backlight:intel_backlight</code> and saw my laptop monitor dimmed. So that one can now be crossed off the list.</p>
+<ul>
+<li><del>changing my laptop monitor brightness</del></li>
+</ul>
+<p>The next one is the display refresh rate. To do that, I would need to modify the niri config file. The problem with that is that DMS handles the output in a seperate way for controling profiles. So it would be best to use DMS to handle that instead. The best way to do that is by creating seperate profiles in the DMS GUI. One profile would be for the plugged in mode, and the other will be for the unplugged mode.</p>
+<p>I have already created profiles simillar to this, but with a different idea in mode, hence the different name.  But my unplugged mode is <code>dms ipc outputs setProfile &quot;Single Laptop Mode&quot;</code>, and my plugged mode is <code>dms ipc outputs setProfile &quot;Dual Monitors&quot;</code>.  Now I can cross that one off the list.</p>
+<ul>
+<li><del>setting my laptop monitor refresh rate. (depending on the window manager used. For me, it&rsquo;s <a href="https://github.com/niri-wm/niri">Niri</a>)</del></li>
+</ul>
+<h2 id="script-writing-time">Script Writing time</h2>
+<p>Since the script will just be running three commands, it won&rsquo;t be anything speical. Both of the scripts will be living at <code>/opt/scripts</code>.</p>
+<p>This is the script for when the charger is unplugged.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#75715e">#!/bin/bash
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#set the power profile to be power saving</span>
+</span></span><span style="display:flex;"><span>powerprofilesctl set power-saver
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#set the monitor brightness and refresh rate</span>
+</span></span><span style="display:flex;"><span>dms ipc outputs setProfile <span style="color:#e6db74">&#34;Single Laptop Mode&#34;</span>
+</span></span><span style="display:flex;"><span>dms brightness set backlight:intel_backlight <span style="color:#ae81ff">40</span>
+</span></span></code></pre></div><p>And this is the script for when the charger is plugged.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#75715e">#!/bin/bash
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#set the power profile to be performance</span>
+</span></span><span style="display:flex;"><span>powerprofilesctl set performance
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#set the monitor brightness and refresh rate to be better</span>
+</span></span><span style="display:flex;"><span>dms ipc outputs setProfile <span style="color:#e6db74">&#34;Dual Monitors&#34;</span>
+</span></span><span style="display:flex;"><span>dms brightness set backlight:intel_backlight <span style="color:#ae81ff">100</span>
+</span></span></code></pre></div><p>now I just need to update the udev rule to point to these scripts.</p>
+<pre tabindex="0"><code>SUBSYSTEM==&#34;power_supply&#34;, ENV{POWER_SUPPLY_ONLINE}==&#34;1&#34;, RUN+=&#34;/opt/scripts/auto_plugged.sh&#34;
+SUBSYSTEM==&#34;power_supply&#34;, ENV{POWER_SUPPLY_ONLINE}==&#34;0&#34;, RUN+=&#34;/opt/scripts/auto_unplugged.sh&#34;
+</code></pre><p>But it didn&rsquo;t worked. Turns out that the commands don&rsquo;t like it when it&rsquo;s being run by root. so I need to automatically switch to the current login user. So I made this string of pipes to filter out the username of the user login, excluding root <code>who | grep -v &quot;root&quot; | awk '{print $1}'</code>.  Then I resued the <code>run_as_user</code> function from the [[Creating an (Almost) Friction-less Gaming VM in Linux]] script to run the commands as teh current user. This made the script worked properly, kinda. Now the problem is that some of the commands won&rsquo;t be trigger properly.</p>
+<p>I couldn&rsquo;t figure out how to deal with that properly, so I looked for another option that all runs in the user level. I couldn&rsquo;t find one, so I just gave up and instead ask Google&rsquo;s Gemini to write the script for me. This is what it wrote:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#75715e">#!/bin/bash
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">## Ensure the script is run at the user level (not as root)</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">if</span> <span style="color:#f92672">[</span> <span style="color:#e6db74">&#34;</span>$EUID<span style="color:#e6db74">&#34;</span> -eq <span style="color:#ae81ff">0</span> <span style="color:#f92672">]</span>; <span style="color:#66d9ef">then</span>
+</span></span><span style="display:flex;"><span>    echo <span style="color:#e6db74">&#34;Error: This script must be run at the user level, not as root.&#34;</span> &gt;&amp;<span style="color:#ae81ff">2</span>
+</span></span><span style="display:flex;"><span>    exit <span style="color:#ae81ff">1</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">fi</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>plugged_actions <span style="color:#f92672">()</span> <span style="color:#f92672">{</span>
+</span></span><span style="display:flex;"><span>    echo <span style="color:#e6db74">&#34;Charger plugged in. Applying performance settings...&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># Set power level to performance</span>
+</span></span><span style="display:flex;"><span>    powerprofilesctl set performance
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># Set brightness to 100</span>
+</span></span><span style="display:flex;"><span>    dms brightness set backlight:intel_backlight <span style="color:#ae81ff">100</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># Set display profile to dual</span>
+</span></span><span style="display:flex;"><span>    dms ipc outputs setProfile <span style="color:#e6db74">&#39;Dual Monitors&#39;</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">}</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>unplugged_actions <span style="color:#f92672">()</span> <span style="color:#f92672">{</span>
+</span></span><span style="display:flex;"><span>    echo <span style="color:#e6db74">&#34;Charger unplugged. Applying power-saving settings...&#34;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># Set power level to power saving</span>
+</span></span><span style="display:flex;"><span>    powerprofilesctl set power-saver
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># Set brightness to 50</span>
+</span></span><span style="display:flex;"><span>    dms brightness set backlight:intel_backlight <span style="color:#ae81ff">50</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># Set display profile to single</span>
+</span></span><span style="display:flex;"><span>    dms ipc outputs setProfile <span style="color:#e6db74">&#39;Single Laptop Mode&#39;</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">}</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">## Check initial charger state and run actions once on startup</span>
+</span></span><span style="display:flex;"><span>LINE_POWER_PATH<span style="color:#f92672">=</span><span style="color:#66d9ef">$(</span>upower -e | grep <span style="color:#e6db74">&#39;line_power&#39;</span> | head -n 1<span style="color:#66d9ef">)</span>
+</span></span><span style="display:flex;"><span>LAST_STATE<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;&#34;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">if</span> <span style="color:#f92672">[</span> -n <span style="color:#e6db74">&#34;</span>$LINE_POWER_PATH<span style="color:#e6db74">&#34;</span> <span style="color:#f92672">]</span>; <span style="color:#66d9ef">then</span>
+</span></span><span style="display:flex;"><span>    IS_ONLINE<span style="color:#f92672">=</span><span style="color:#66d9ef">$(</span>upower -i <span style="color:#e6db74">&#34;</span>$LINE_POWER_PATH<span style="color:#e6db74">&#34;</span> | grep <span style="color:#e6db74">&#34;online:&#34;</span> | awk <span style="color:#e6db74">&#39;{print $2}&#39;</span><span style="color:#66d9ef">)</span>
+</span></span><span style="display:flex;"><span>    LAST_STATE<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;</span>$IS_ONLINE<span style="color:#e6db74">&#34;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    echo <span style="color:#e6db74">&#34;Initial charger state: online = </span>$IS_ONLINE<span style="color:#e6db74">&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> <span style="color:#f92672">[</span> <span style="color:#e6db74">&#34;</span>$IS_ONLINE<span style="color:#e6db74">&#34;</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;yes&#34;</span> <span style="color:#f92672">]</span>; <span style="color:#66d9ef">then</span>
+</span></span><span style="display:flex;"><span>        plugged_actions
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">elif</span> <span style="color:#f92672">[</span> <span style="color:#e6db74">&#34;</span>$IS_ONLINE<span style="color:#e6db74">&#34;</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;no&#34;</span> <span style="color:#f92672">]</span>; <span style="color:#66d9ef">then</span>
+</span></span><span style="display:flex;"><span>        unplugged_actions
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">fi</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">fi</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>echo <span style="color:#e6db74">&#34;Starting advanced charger monitor... Listening for power state changes.&#34;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">## Monitor power supply events using upower</span>
+</span></span><span style="display:flex;"><span>upower --monitor | <span style="color:#66d9ef">while</span> read -r line; <span style="color:#66d9ef">do</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> echo <span style="color:#e6db74">&#34;</span>$line<span style="color:#e6db74">&#34;</span> | grep -q <span style="color:#e6db74">&#34;line_power&#34;</span>; <span style="color:#66d9ef">then</span>
+</span></span><span style="display:flex;"><span>        LINE_POWER_PATH<span style="color:#f92672">=</span><span style="color:#66d9ef">$(</span>upower -e | grep <span style="color:#e6db74">&#39;line_power&#39;</span> | head -n 1<span style="color:#66d9ef">)</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> <span style="color:#f92672">[</span> -n <span style="color:#e6db74">&#34;</span>$LINE_POWER_PATH<span style="color:#e6db74">&#34;</span> <span style="color:#f92672">]</span>; <span style="color:#66d9ef">then</span>
+</span></span><span style="display:flex;"><span>            IS_ONLINE<span style="color:#f92672">=</span><span style="color:#66d9ef">$(</span>upower -i <span style="color:#e6db74">&#34;</span>$LINE_POWER_PATH<span style="color:#e6db74">&#34;</span> | grep <span style="color:#e6db74">&#34;online:&#34;</span> | awk <span style="color:#e6db74">&#39;{print $2}&#39;</span><span style="color:#66d9ef">)</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>            <span style="color:#75715e"># Only trigger if the state actually changed</span>
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> <span style="color:#f92672">[</span> <span style="color:#e6db74">&#34;</span>$IS_ONLINE<span style="color:#e6db74">&#34;</span> !<span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;</span>$LAST_STATE<span style="color:#e6db74">&#34;</span> <span style="color:#f92672">]</span>; <span style="color:#66d9ef">then</span>
+</span></span><span style="display:flex;"><span>                LAST_STATE<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;</span>$IS_ONLINE<span style="color:#e6db74">&#34;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">if</span> <span style="color:#f92672">[</span> <span style="color:#e6db74">&#34;</span>$IS_ONLINE<span style="color:#e6db74">&#34;</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;no&#34;</span> <span style="color:#f92672">]</span>; <span style="color:#66d9ef">then</span>
+</span></span><span style="display:flex;"><span>                    unplugged_actions
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">elif</span> <span style="color:#f92672">[</span> <span style="color:#e6db74">&#34;</span>$IS_ONLINE<span style="color:#e6db74">&#34;</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;yes&#34;</span> <span style="color:#f92672">]</span>; <span style="color:#66d9ef">then</span>
+</span></span><span style="display:flex;"><span>                    plugged_actions
+</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">fi</span>
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">fi</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">fi</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">fi</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">done</span>
+</span></span></code></pre></div><p>I have set Niri to autolaunch this script every time I log in. Since then, I haven&rsquo;t had any issues with it so far.</p>
+
+        </section>
+        <div class="post-tags">
+          
+          
+          <nav class="nav tags">
+            <ul class="tags">
+              
+              <li><a href="/tags/automation/">Automation</a></li>
+              
+              <li><a href="/tags/bash-script/">Bash Script</a></li>
+              
+              <li><a href="/tags/laptop/">Laptop</a></li>
+              
+              <li><a href="/tags/linux/">Linux</a></li>
+              
+            </ul>
+          </nav>
+          
+          
+        </div>
+      </div>
+
+      
+      
+      <div class="toc">
+        <strong>Table of contents:</strong>
+        <nav id="TableOfContents">
+  <ul>
+    <li><a href="#the-problem">The Problem</a></li>
+    <li><a href="#how-to-do-this">How to do this?</a></li>
+    <li><a href="#create-and-test-the-system">Create and test the system.</a></li>
+    <li><a href="#commands-prep">Commands Prep</a></li>
+    <li><a href="#script-writing-time">Script Writing time</a></li>
+  </ul>
+</nav>
+      </div>
+      
+    </div>
+
+    </article>
+</main>
+<footer>
+  <div style="display:flex"></div>
+  <div class="footer-info">
+    2026  <a
+      href="https://github.com/athul/archie">Archie Theme</a> | Built with <a href="https://gohugo.io">Hugo</a>
+  </div>
+</footer>
+
+</div>
+    </body>
+</html>

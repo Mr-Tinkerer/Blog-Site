@@ -10,9 +10,37 @@
 		
 		
 		
-			<lastBuildDate>Sun, 02 Aug 2026 00:00:00 +0000</lastBuildDate>
+			<lastBuildDate>Fri, 14 Aug 2026 00:00:00 +0000</lastBuildDate>
 		
 			<atom:link href="http://localhost:1313/tags/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Automation</title>
+				<link>http://localhost:1313/tags/automation/</link>
+				<pubDate>Fri, 14 Aug 2026 00:00:00 +0000</pubDate>
+				<guid>http://localhost:1313/tags/automation/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Bash Script</title>
+				<link>http://localhost:1313/tags/bash-script/</link>
+				<pubDate>Fri, 14 Aug 2026 00:00:00 +0000</pubDate>
+				<guid>http://localhost:1313/tags/bash-script/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Laptop</title>
+				<link>http://localhost:1313/tags/laptop/</link>
+				<pubDate>Fri, 14 Aug 2026 00:00:00 +0000</pubDate>
+				<guid>http://localhost:1313/tags/laptop/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Linux</title>
+				<link>http://localhost:1313/tags/linux/</link>
+				<pubDate>Fri, 14 Aug 2026 00:00:00 +0000</pubDate>
+				<guid>http://localhost:1313/tags/linux/</guid>
+				<description></description>
+			</item>
 			<item>
 				<title>DNS</title>
 				<link>http://localhost:1313/tags/dns/</link>
@@ -105,31 +133,10 @@
 				<description></description>
 			</item>
 			<item>
-				<title>Linux</title>
-				<link>http://localhost:1313/tags/linux/</link>
-				<pubDate>Wed, 08 Jul 2026 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/tags/linux/</guid>
-				<description></description>
-			</item>
-			<item>
 				<title>Server</title>
 				<link>http://localhost:1313/tags/server/</link>
 				<pubDate>Wed, 08 Jul 2026 00:00:00 +0000</pubDate>
 				<guid>http://localhost:1313/tags/server/</guid>
-				<description></description>
-			</item>
-			<item>
-				<title>Automation</title>
-				<link>http://localhost:1313/tags/automation/</link>
-				<pubDate>Mon, 29 Jun 2026 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/tags/automation/</guid>
-				<description></description>
-			</item>
-			<item>
-				<title>Bash Script</title>
-				<link>http://localhost:1313/tags/bash-script/</link>
-				<pubDate>Mon, 29 Jun 2026 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/tags/bash-script/</guid>
 				<description></description>
 			</item>
 			<item>
@@ -179,13 +186,6 @@
 				<link>http://localhost:1313/tags/hugo/</link>
 				<pubDate>Thu, 04 Jun 2026 00:00:00 +0000</pubDate>
 				<guid>http://localhost:1313/tags/hugo/</guid>
-				<description></description>
-			</item>
-			<item>
-				<title>Laptop</title>
-				<link>http://localhost:1313/tags/laptop/</link>
-				<pubDate>Mon, 18 May 2026 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/tags/laptop/</guid>
 				<description></description>
 			</item>
 			<item>
